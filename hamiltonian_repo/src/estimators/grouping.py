@@ -1,0 +1,1 @@
+# Pauli term grouping 
