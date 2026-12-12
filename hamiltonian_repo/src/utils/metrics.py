@@ -31,11 +31,16 @@ def fidelity(rho: np.ndarray, sigma: np.ndarray) -> float:
 
 def trace_distance(rho: np.ndarray, sigma: np.ndarray) -> float:
     """How much of the ideal state is intact within simulated 6-qubit state vector""" 
-    pass
+    rho_dm = _matrix_shape_consistency(rho) # ensure consistency in type in sigma vs rho
+    sigma_dm = _matrix_shape_consistency(sigma)
+    if rho_dm.shape != sigma_dm.shape:
+        raise ValueError(f"Dimension mismatch: {rho_dm.shape} vs {sigma_dm.shape}")
+    # compute individual values within the formula and reconstruct to get the answer
+    singular_values = np.linalg.svd(rho_dm-sigma_dm, compute_uv=False)
+    final_value = 0.5 * np.sum(singular_values)
+    return float(np.clip(final_value, 0.0, 1.0))
 
 def shot_variance_bound(shots: int, coeffs: np.ndarray|list[float]|None, expected_values: np.ndarray|list[float]|None, confidence: float = 0.95) -> dict[str: float]:
     """ Statstical variance, Hoeffding confidence radius, standard error """
     """ Both SWAP test and multi-term Hamiltonian 'H' """"
     pass
-
-# 
