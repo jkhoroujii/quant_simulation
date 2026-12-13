@@ -17,4 +17,13 @@ PAULI_MAP = {
 }
 
 def pauli_string_to_matrix(pauli_str: str) -> np.ndarray:
-    pass
+    """Convert Pauli string (len= no qubits) into a (2^n, 2^n) matrix: np.ndarray with dtype=complex128"""
+    cleaned_str = pauli_str.strip().upper()
+    if not cleaned_str:
+        raise ValueError("Pauli string cannot be empty.")
+    matrices = []
+    for char in cleaned_str:
+        if char not in PAULI_MAP:
+            raise ValueError(f"Invalid Pauli character in {pauli_str}. Use only I, X, Y, Z.")
+        matrices.append(PAULI_MAP[char])
+    return reduce(np.kron, matrices)
