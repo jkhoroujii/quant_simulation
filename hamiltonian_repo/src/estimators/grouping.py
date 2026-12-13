@@ -16,4 +16,17 @@ def is_qubitwise_commuting(pauli_a: str, pauli_b: str) -> bool:
 
 def group_pauli_str(terms: List[Tuple[str, float]]) -> List[List[Tuple[str, float]]]:
     """ List of (pauli_str, coeff) pairs into QubitWise Commuting measurements """
-    pass
+    groups = []
+    for term in hamiltonian_terms:
+        pauli_str, _ = term
+        placed_into = False
+        for group in groups:
+            if all(
+                is_qubitwise_commuting(pauli_str, existing[0] for existing in group)
+            ):
+            group.append(term)
+            placed_into = True 
+            break
+        if not placed_into:
+            groups.append([term])
+    return groups
