@@ -12,10 +12,11 @@ def _matrix_shape_consistency(state: np.ndarray):
         array = array[:, np.newaxis]
         return array @ array.conj().T
     if array.ndim == 2 and array.shape[1] == 1: # compute outer product density matrix without reshaping
-        retunrn array @ array.conj().T
+        return array @ array.conj().T
     if array.ndim == 2 and array.shape[0] == array.shape[1]: # already square input
         return array 
-    else raise ValueError(f"Expected 1D ket or 2D densityh matrix, got shape {array.shape}.")
+    else: 
+        raise ValueError(f"Expected 1D ket or 2D densityh matrix, got shape {array.shape}.")
 
 def fidelity(rho: np.ndarray, sigma: np.ndarray) -> float:
     """Overlap of the simulated 6-qubit state vector with the ideal output"""
@@ -27,7 +28,7 @@ def fidelity(rho: np.ndarray, sigma: np.ndarray) -> float:
     sqrt_rho = sqrtm(rho_dm) # calculate full fidelity Uhlmann-Josza 
     inner = sqrt_rho @ sigma_dm @ sqrt_rho
     final_value = np.real(np.trace(sqrtm(inner))) ** 2 # adds entries along the main diagonal of the matrix via trace 
-    return float(np.clip(val, 0.0, 1.0)) # force into eigenvalue interval and convert to float 
+    return float(np.clip(final_value, 0.0, 1.0)) # force into eigenvalue interval and convert to float 
 
 def trace_distance(rho: np.ndarray, sigma: np.ndarray) -> float:
     """How much of the ideal state is intact within simulated 6-qubit state vector""" 
@@ -40,9 +41,9 @@ def trace_distance(rho: np.ndarray, sigma: np.ndarray) -> float:
     final_value = 0.5 * np.sum(singular_values)
     return float(np.clip(final_value, 0.0, 1.0))
 
-def shot_variance_bound(shots: int, coeffs: np.ndarray|list[float]|None, expected_values: np.ndarray|list[float]|None, confidence: float = 0.95) -> dict[str: float]:
+def shot_variance_bound(shots: int, coeffs: np.ndarray|list[float]|None = None, expected_values: np.ndarray|list[float]|None = None, confidence: float = 0.95) -> dict[str: float]:
     """ Statstical variance, Hoeffding confidence radius, standard error """
-    """ Both SWAP test and multi-term Hamiltonian 'H' """"
+    """ Both SWAP test and multi-term Hamiltonian 'H' """
     if shots <= 0: raise ValueError("Number of shots must be a positive integer to calculate.")
     delta = 1.0 - confidence # failure probability 
     if coeffs is None: # single Pauli observable within [-1,1]

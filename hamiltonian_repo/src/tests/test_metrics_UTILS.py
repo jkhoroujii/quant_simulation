@@ -1,3 +1,5 @@
+### TESTS SOURCED FROM GEMINI ###
+
 import numpy as np
 from utils import (
     fidelity,
@@ -18,4 +20,4 @@ rho_noisy = 0.9 * rho_pure + 0.1 * (np.eye(64) / 64)
 
 print(f"6-Qubit Fidelity:       {fidelity(rho_pure, rho_noisy):.4f}")
 print(f"6-Qubit Trace Distance: {trace_distance(rho_pure, rho_noisy):.4f}")
-print(f"Estimator Bounds:       {shot_variance_bound(shots=2000, coefficients=[-0.5, 0.8])}")
+print(f"Estimator Bounds:       {shot_variance_bound(shots=2000, coeffs=[-0.5, 0.8])}")
