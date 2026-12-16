@@ -1,4 +1,4 @@
-# variational estimators and ansatz builders
+# variational estimators and ansatz builders 
 
 import numpy as np 
 from scipy.optimize import minimize
