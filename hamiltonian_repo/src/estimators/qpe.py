@@ -13,4 +13,10 @@ class QuantumPhaseEstimator:
         """Projects the input state into the H eigenbasis, samples quantised phases, and converts the peak back into the main energy estimate
         """
         rng = rng or random.default_rng()
-        eigenvalues, eigenvectors = np.linalg.eigh(self.hamiltonian)
+        eigenvalues, eigenvectors = np.linalg.eigh(self.hamiltonian) # eigh over eig because QP is symmetric, and guaranees float64 not complex128, and is faster and more stable
+        # probability of collapsing onto each true eigenstate 
+        
+
+        # map energies to phases in [0, 1) and quantise across ancilla bins (decompute after, otherwise will stay entangled in calculations
+        
+        # convert dominant ancilla bin back to energy
