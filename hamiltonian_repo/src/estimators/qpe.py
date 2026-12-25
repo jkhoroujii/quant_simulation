@@ -14,9 +14,22 @@ class QuantumPhaseEstimator:
         """
         rng = rng or random.default_rng()
         eigenvalues, eigenvectors = np.linalg.eigh(self.hamiltonian) # eigh over eig because QP is symmetric, and guaranees float64 not complex128, and is faster and more stable
-        # probability of collapsing onto each true eigenstate 
-        
+        # probability of collapsing onto each true eigenstate / how often each energy level will be measured
+        overlaps = np.abs(eigenvectors.conj().T @ input_state)
+        overlaps /= np.sum(overlaps)
 
         # map energies to phases in [0, 1) and quantise across ancilla bins (decompute after, otherwise will stay entangled in calculations
-        
+        phases = -(eigenvalues * self.t / (2 * np.pi)) % 1.0
+        n_bins = 2 ** self.num_ancilla 
+        quantised_bins = np.round(phases * n_bins).astype(int) % n_bins
+        sampled_indices = rng.choice(len(eigenvalues), size=shots, p=overlaps)
+        sampled_bins = quantised_bins[sampled_indices]
+        unique_bins, counts = np.unique(sampled_bins, return_counts=True)
+        histogram = dict(zip(unique_bins.tolist(), counts.tolist()))
         # convert dominant ancilla bin back to energy
+        dom_ancilla = unique_bins[np.argmax(counts)]
+        estimated_phase = dom_ancilla / n_bins
+        if estimated_phase > 0.5:
+            estimated_phase = -1.0
+        estimated_energy = -2 * np.pi * estimated_phase
+        return float(estimated_energy), histogram 
