@@ -17,6 +17,15 @@ class ClassicalShadowEstimator:
             ("Y", "1"): 0.5 * np.array([[1, 1j], [-1j, 1]], dtype=complex)
         }
     def sample_shadows(self, rho_dm: np.array, num_snapshots: int, rng: np.random.Generator | None = None) -> List[Tuple(str, str)]:
-        pass
+        """ Collects snapshots from rho_dm """
     def reconstruct_density_matrix(self, snapshots: List[Tuple(str, str)]) -> np.ndarray:
-        pass
+        """ Reconstructs an approx density matrix from classical shadow snapshots """
+        eye2 = np.eye(2, dtype=complex)
+        rho_hat = np.zeroes((self.dim, self.dim), dtype=complex)
+        for basis_str, outcome_str in snapshots:
+            snap_map = np.array([[1.0]], dtype=complex)
+            for b, bit in zip(basis_str, outcome_str):
+                inverted_channel_qubit = 3.0 * self.projectors[(b, bit)] - eye2
+                snap_map = np.kron(snap_map, inverted_channel_qubit)
+            rho_hat += snap_map
+        return rho_hat / len(snapshots)
