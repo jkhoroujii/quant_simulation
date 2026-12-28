@@ -22,10 +22,10 @@ class ClassicalShadowEstimator:
         """ Reconstructs an approx density matrix from classical shadow snapshots """
         eye2 = np.eye(2, dtype=complex)
         rho_hat = np.zeroes((self.dim, self.dim), dtype=complex)
-        for basis_str, outcome_str in snapshots:
-            snap_map = np.array([[1.0]], dtype=complex)
-            for b, bit in zip(basis_str, outcome_str):
-                inverted_channel_qubit = 3.0 * self.projectors[(b, bit)] - eye2
-                snap_map = np.kron(snap_map, inverted_channel_qubit)
+        for basis_str, outcome_str in snapshots: # where basis_str=XYZ, outcome_str=010 (example)
+            snap_map = np.array([[1.0]], dtype=complex) # basis for kronecker calculation
+            for b, bit in zip(basis_str, outcome_str): # pairs the characters of same index from both strings together
+                inverted_channel_qubit = 3.0 * self.projectors[(b, bit)] - eye2 # compensates for bloch sphere shrinkage by 1/3 and strips away noise
+                snap_map = np.kron(snap_map, inverted_channel_qubit) # combine all inverted matrices into a joint snapshot
             rho_hat += snap_map
         return rho_hat / len(snapshots)
