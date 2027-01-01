@@ -34,7 +34,13 @@ class HamiltonianBase(ABC):
     ### PHYSICS OPERATIONS ###
     def expectation(self, state: np.ndarray) -> float: 
         """Calculates the expected projection of the input matrix over time"""
-        pass
+        psi = np.asarray(state, dtype=np.complex128).reshape(-1) # converts state to an array if not already, and flattens into 1D matrix of form (N, ...); probs of current quant state
+        expected_dimsension = 2 ** self.n_qubits
+        if psi.shape != (expected_dim,):
+            raise ValueError(f"Expected state of shape ({expected_dim},), got {psi.shape}.")
+        h_psi = self.to_sparse_matrix().dot(psi) # apply H once the 1D format is guaranteed
+        value = np.vdot(psi, h_psi) # calculates <psi|H|psi> (complex conjugate)
+        return float(np.real_if_close(value))
     def ground_state_energy(self) -> float: 
         """Computes all eigenvalues of H and returns the smallest one as a ground-truth reference for small systems"""
         pass
