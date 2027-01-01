@@ -22,7 +22,11 @@ class HamiltonianBase(ABC):
     ### MATRIX BUILDERS ###
     def to_sparse_matrix(self) -> sparse.csr_matrix:
         """Compresses the input matrix to conserve computational space"""
-        pass
+        dimension = 2 ** self.n_qubits # Hilbert space dimension
+        total = sparse.csr_matrix((dimension, dimension), dtype=np.complex128)
+        for term in self._terms:
+            total = total + (term.coeff * pauli_string_to_matrix(term.label)) # add the weight of the matrix to running total
+        return total.tocsr() # convert matrix to 1D 
     def to_dense_matrix(self):
         """Converts a numpy matrix to a dense matrix when the function demands it (mainly np.linalg.eigvalsh)"""
         pass
