@@ -28,8 +28,8 @@ class HamiltonianBase(ABC):
             total = total + (term.coeff * pauli_string_to_matrix(term.label)) # add the weight of the matrix to running total
         return total.tocsr() # convert matrix to 1D 
     def to_dense_matrix(self):
-        """Converts a numpy matrix to a dense matrix when the function demands it (mainly np.linalg.eigvalsh)"""
-        pass
+        """Converts to a regular numpy array when the function demands it (mainly np.linalg.eigvalsh)"""
+        return self.to_sparse_matrix().toarray()
     
     ### PHYSICS OPERATIONS ###
     def expectation(self, state: np.ndarray) -> float: 
