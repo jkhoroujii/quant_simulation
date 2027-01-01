@@ -43,7 +43,9 @@ class HamiltonianBase(ABC):
         return float(np.real_if_close(value))
     def ground_state_energy(self) -> float: 
         """Computes all eigenvalues of H and returns the smallest one as a ground-truth reference for small systems"""
-        pass
+        matrix = self.to_dense_matrix()
+        evals = np.linalg.eigvalsh(matrix)
+        return float(evals[0])
     
     @abstractmethod 
     def build_terms(self) -> None:
