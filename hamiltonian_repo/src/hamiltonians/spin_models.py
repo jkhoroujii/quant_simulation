@@ -3,9 +3,12 @@
 from __future__ import annotations 
 from hamiltonians.base import HamiltonianBase, PauliTerm
 
-def _make_label(n_qubits: int, ops: dict[int, str]) -> str: 
+def _make_label(n_qubits: int, override_ops: dict[int, str]) -> str: 
     # build an n-qubit pauli string from {qubit_index: pauli_char}
-    pass
+    chars = ["I"] * n_qubits 
+    for index, op in override_ops.items():
+        chars[index] = op
+    return "".join(chars)
 
 def _bond_pairs(n_sites: int, periodic: bool) -> list[tuple(int, int)]: 
     # return nearest neighbour (i, j) pairs for a 1D chain
